@@ -1,0 +1,9 @@
+INFO 2025-11-05 00:09:05,980 autoreload 40736 40184 Watching for file changes with StatReloader
+Performing system checks...
+
+System check identified no issues (0 silenced).
+November 05, 2025 - 00:09:07
+Django version 4.2.7, using settings 'lab_system.settings'
+Starting development server at http://0.0.0.0:8000/
+Quit the server with CTRL-BREAK.
+

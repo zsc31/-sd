@@ -1,0 +1,14 @@
+{
+  "backup_time": "20251026_131314",
+  "backup_description": "维护报修功能数据备份",
+  "data_summary": {
+    "maintenance_requests": 15,
+    "equipment": 6,
+    "laboratories": 5,
+    "equipment_categories": 12
+  },
+  "data_analysis": {
+    "test_repair_requests": 15,
+    "test_equipment": 2
+  }
+}

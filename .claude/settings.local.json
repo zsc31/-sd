@@ -1,0 +1,37 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(curl -s -I http://127.0.0.1:8000/mobile-verify/)",
+      "Bash(npm run build)",
+      "Bash(curl -s http://1116zzfn62934.vicp.fun:19876/)",
+      "Bash(cat generate_qr.py)",
+      "Bash(timeout /t 3)",
+      "Bash(python generate_qr_8083.py)",
+      "Bash(netstat -ano)",
+      "Bash(findstr \"8000\\|8081\")",
+      "Bash(findstr \"LISTENING\")",
+      "Bash(taskkill /f /im python.exe 2)",
+      "Bash(nul)",
+      "Bash(taskkill /f /im node.exe 2)",
+      "Bash(findstr \"8000\\|8084\")",
+      "Bash(npm install qrcode)",
+      "Bash(cat lab_system/urls.py)",
+      "Bash(cat apps/booking/urls.py)",
+      "Bash(find /E/AAAAAAA/programm/Control_System -name \"*.py\" -type f -exec grep -l \"BASE_URL\" {} ;)",
+      "Bash(xargs cat)",
+      "Bash(jq -r \".[] | select(.model==\"\"equipment.equipment\"\") | select(.fields.category | tostring | test(\"\"5|7\"\")) | {name: .fields.name, category: .fields.category, is_high_risk: (.fields.category | tostring)}\")",
+      "Bash(jq -r \".[] | select(.model==\"\"equipment.equipment\"\") | select(.fields.category == 5 or .fields.category == 7) | {name: .fields.name, category: .fields.category, location: .fields.location}\")",
+      "Bash(cat /e/AAAAAAA/programm/Control_System/apps/equipment/views.py)",
+      "Bash(cat /e/AAAAAAA/programm/Control_System/apps/booking/views.py)",
+      "Bash(cat /e/AAAAAAA/programm/Control_System/frontend/src/views/RiskAgreementSign.vue)",
+      "Bash(cat /e/AAAAAAA/programm/Control_System/templates/booking/mobile_signature.html)",
+      "Bash(cat /e/AAAAAAA/programm/Control_System/apps/booking/urls.py)",
+      "Bash(cat /e/AAAAAAA/programm/Control_System/templates/mobile_verify.html)",
+      "Bash(cat \"/e/AAAAAAA/programm/Control_System/apps/booking/models.py\")",
+      "Bash(cat /e/AAAAAAA/programm/Control_System/frontend/package.json)",
+      "Bash(cat /e/AAAAAAA/programm/Control_System/frontend/src/views/admin/RiskAgreementManagement.vue)"
+    ],
+    "deny": [],
+    "ask": []
+  }
+}

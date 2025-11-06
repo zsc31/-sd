@@ -1,0 +1,122 @@
+[
+{
+  "model": "equipment.equipmentcategory",
+  "pk": 1,
+  "fields": {
+    "name": "显微镜",
+    "description": "各类显微镜设备",
+    "is_high_risk": false,
+    "created_at": "2025-10-25T15:56:38.571Z"
+  }
+},
+{
+  "model": "equipment.equipmentcategory",
+  "pk": 2,
+  "fields": {
+    "name": "分析仪器",
+    "description": "化学分析仪器",
+    "is_high_risk": false,
+    "created_at": "2025-10-25T15:56:38.580Z"
+  }
+},
+{
+  "model": "equipment.equipmentcategory",
+  "pk": 3,
+  "fields": {
+    "name": "测量设备",
+    "description": "精密测量设备",
+    "is_high_risk": false,
+    "created_at": "2025-10-25T15:56:38.590Z"
+  }
+},
+{
+  "model": "equipment.equipmentcategory",
+  "pk": 4,
+  "fields": {
+    "name": "计算机设备",
+    "description": "计算机及相关设备",
+    "is_high_risk": false,
+    "created_at": "2025-10-25T15:56:38.599Z"
+  }
+},
+{
+  "model": "equipment.equipmentcategory",
+  "pk": 5,
+  "fields": {
+    "name": "光学设备",
+    "description": "激光器、光谱仪、光学平台、干涉仪等光学实验设备",
+    "is_high_risk": true,
+    "created_at": "2025-10-26T00:11:36.338Z"
+  }
+},
+{
+  "model": "equipment.equipmentcategory",
+  "pk": 6,
+  "fields": {
+    "name": "电子设备",
+    "description": "示波器、信号发生器、电源、万用表等电子测量设备",
+    "is_high_risk": false,
+    "created_at": "2025-10-26T00:11:36.342Z"
+  }
+},
+{
+  "model": "equipment.equipmentcategory",
+  "pk": 7,
+  "fields": {
+    "name": "机械设备",
+    "description": "机床、加工设备、工具、夹具等机械制造设备",
+    "is_high_risk": true,
+    "created_at": "2025-10-26T00:11:36.342Z"
+  }
+},
+{
+  "model": "equipment.equipmentcategory",
+  "pk": 8,
+  "fields": {
+    "name": "物理实验设备",
+    "description": "力学实验台、热学设备、电磁设备等基础物理实验器材",
+    "is_high_risk": false,
+    "created_at": "2025-10-26T00:11:36.343Z"
+  }
+},
+{
+  "model": "equipment.equipmentcategory",
+  "pk": 9,
+  "fields": {
+    "name": "安全防护设备",
+    "description": "通风柜、防护设备、安全装置、紧急冲洗设备等",
+    "is_high_risk": false,
+    "created_at": "2025-10-26T00:11:36.344Z"
+  }
+},
+{
+  "model": "equipment.equipmentcategory",
+  "pk": 10,
+  "fields": {
+    "name": "通用实验器材",
+    "description": "玻璃器皿、基础工具、耗材、试剂架等通用实验用品",
+    "is_high_risk": false,
+    "created_at": "2025-10-26T00:11:36.344Z"
+  }
+},
+{
+  "model": "equipment.equipmentcategory",
+  "pk": 11,
+  "fields": {
+    "name": "3D打印设备",
+    "description": "3D打印机、扫描仪、后处理设备等增材制造设备",
+    "is_high_risk": false,
+    "created_at": "2025-10-26T00:11:36.344Z"
+  }
+},
+{
+  "model": "equipment.equipmentcategory",
+  "pk": 12,
+  "fields": {
+    "name": "测试设备类别",
+    "description": "用于测试的设备类别",
+    "is_high_risk": false,
+    "created_at": "2025-10-26T04:18:49.862Z"
+  }
+}
+]

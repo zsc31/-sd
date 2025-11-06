@@ -1,0 +1,163 @@
+{% extends "admin/base.html" %}
+{% load i18n static %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | 实验室设备管理系统{% endblock %}
+
+{% block branding %}
+<div id="site-name">
+    <a href="{% url 'admin:index' %}" style="text-decoration: none; color: inherit;">
+        <div style="display: flex; align-items: center; padding: 10px 0;">
+            <div style="font-size: 2em; margin-right: 10px;">🔬</div>
+            <div>
+                <div style="font-size: 1.4em; font-weight: bold; color: #fff;">实验室设备管理系统</div>
+                <div style="font-size: 0.9em; color: #ccc; margin-top: 2px;">Laboratory Equipment Management System</div>
+            </div>
+        </div>
+    </a>
+</div>
+{% endblock %}
+
+{% block nav-global %}
+<div id="header-nav" style="background: rgba(255,255,255,0.1); padding: 10px 0; margin-top: 10px;">
+    <div style="display: flex; justify-content: space-between; align-items: center; max-width: 1200px; margin: 0 auto; padding: 0 20px;">
+        <div style="display: flex; gap: 20px;">
+            <a href="{% url 'admin:index' %}" style="color: #fff; text-decoration: none; padding: 5px 10px; border-radius: 3px; transition: background 0.3s;">
+                🏠 首页
+            </a>
+            <a href="{% url 'admin:equipment_equipment_changelist' %}" style="color: #fff; text-decoration: none; padding: 5px 10px; border-radius: 3px; transition: background 0.3s;">
+                🔧 设备管理
+            </a>
+            <a href="{% url 'admin:booking_bookingrequest_changelist' %}" style="color: #fff; text-decoration: none; padding: 5px 10px; border-radius: 3px; transition: background 0.3s;">
+                📅 预约管理
+            </a>
+            <a href="{% url 'admin:maintenance_repairrequest_changelist' %}" style="color: #fff; text-decoration: none; padding: 5px 10px; border-radius: 3px; transition: background 0.3s;">
+                🔨 维护管理
+            </a>
+            <a href="{% url 'admin:authentication_user_changelist' %}" style="color: #fff; text-decoration: none; padding: 5px 10px; border-radius: 3px; transition: background 0.3s;">
+                👥 用户管理
+            </a>
+        </div>
+        <div style="color: #ccc; font-size: 0.9em;">
+            欢迎，{{ user.real_name|default:user.username }}
+        </div>
+    </div>
+</div>
+
+<style>
+#header-nav a:hover {
+    background: rgba(255,255,255,0.2) !important;
+}
+
+/* 自定义管理后台整体样式 */
+#header {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.module h2, .module caption, .inline-group h2 {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: white;
+}
+
+.button, input[type=submit], input[type=button], .submit-row input, a.button {
+    background: #667eea;
+    border: none;
+    border-radius: 4px;
+    transition: background 0.3s ease;
+}
+
+.button:hover, input[type=submit]:hover, input[type=button]:hover, .submit-row input:hover, a.button:hover {
+    background: #5a67d8;
+}
+
+.button.default, input[type=submit].default, .submit-row input.default {
+    background: #28a745;
+}
+
+.button.default:hover, input[type=submit].default:hover, .submit-row input.default:hover {
+    background: #218838;
+}
+
+/* 表格样式优化 */
+#result_list th {
+    background: #f8f9fa;
+    border-bottom: 2px solid #dee2e6;
+}
+
+#result_list tr:nth-child(even) {
+    background: #f8f9fa;
+}
+
+#result_list tr:hover {
+    background: #e3f2fd;
+}
+
+/* 侧边栏样式 */
+.module {
+    border-radius: 8px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+    margin-bottom: 20px;
+}
+
+/* 面包屑导航 */
+.breadcrumbs {
+    background: #f8f9fa;
+    border-radius: 4px;
+    padding: 10px 15px;
+    margin-bottom: 20px;
+}
+
+.breadcrumbs a {
+    color: #667eea;
+    text-decoration: none;
+}
+
+.breadcrumbs a:hover {
+    text-decoration: underline;
+}
+
+/* 消息样式 */
+.messagelist .info {
+    background: #d1ecf1;
+    border-color: #bee5eb;
+    color: #0c5460;
+}
+
+.messagelist .success {
+    background: #d4edda;
+    border-color: #c3e6cb;
+    color: #155724;
+}
+
+.messagelist .warning {
+    background: #fff3cd;
+    border-color: #ffeaa7;
+    color: #856404;
+}
+
+.messagelist .error {
+    background: #f8d7da;
+    border-color: #f5c6cb;
+    color: #721c24;
+}
+
+/* 响应式设计 */
+@media (max-width: 768px) {
+    #header-nav > div {
+        flex-direction: column;
+        gap: 10px;
+    }
+    
+    #header-nav > div > div:first-child {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+}
+</style>
+{% endblock %}
+
+{% block extrahead %}
+{{ block.super }}
+<link rel="icon" type="image/svg+xml" href="{% static 'admin/img/favicon.svg' %}">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+{% endblock %}

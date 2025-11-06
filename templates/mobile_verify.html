@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>设备验证</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 450px;
+        }
+
+        .card {
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            animation: slideUp 0.5s ease-out;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .card-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px 16px;
+            text-align: center;
+        }
+
+        .card-header h1 {
+            font-size: 20px;
+            margin-bottom: 6px;
+        }
+
+        .card-header p {
+            font-size: 13px;
+            opacity: 0.9;
+        }
+
+        .card-body {
+            padding: 20px 16px;
+        }
+
+        .form-group {
+            margin-bottom: 16px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 6px;
+            color: #333;
+            font-weight: 500;
+            font-size: 14px;
+        }
+
+        .form-group input {
+            width: 100%;
+            padding: 12px 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 16px;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .form-group input:focus {
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            outline: none;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            margin-bottom: 10px;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 20px rgba(102, 126, 234, 0.3);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-secondary {
+            background: #f5f5f5;
+            color: #666;
+        }
+
+        .btn-secondary:hover {
+            background: #e0e0e0;
+        }
+
+        .btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
+
+        .equipment-info {
+            display: none;
+            margin-bottom: 16px;
+            padding: 16px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            border-left: 4px solid #667eea;
+        }
+
+        .equipment-info h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .info-item {
+            display: flex;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        .info-item label {
+            color: #666;
+            min-width: 80px;
+            font-weight: 500;
+        }
+
+        .info-item span {
+            color: #333;
+            flex: 1;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 12px;
+            font-size: 12px;
+            font-weight: 600;
+            margin-left: 8px;
+        }
+
+        .status-available {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .status-occupied {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-booked {
+            background: #d1ecf1;
+            color: #0c5460;
+        }
+
+        .action-buttons {
+            display: none;
+            margin-top: 16px;
+        }
+
+        .alert {
+            padding: 12px 16px;
+            border-radius: 8px;
+            margin-bottom: 16px;
+            font-size: 14px;
+            display: none;
+        }
+
+        .alert-error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .alert-success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .alert-info {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        /* 高风险设备签名样式 */
+        .risk-alert {
+            background: #fff3cd;
+            color: #856404;
+            border: 1px solid #ffeaa7;
+        }
+
+        .risk-agreement-card {
+            background: #fff5f5;
+            border: 2px solid #f56565;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+        }
+
+        .risk-agreement-card h3 {
+            color: #c53030;
+            margin-bottom: 16px;
+            font-size: 18px;
+            text-align: center;
+        }
+
+        .risk-content {
+            margin: 16px 0;
+        }
+
+        .risk-intro {
+            color: #2d3748;
+            margin: 8px 0;
+            font-size: 15px;
+        }
+
+        .safety-notice {
+            background: white;
+            padding: 16px;
+            border-radius: 8px;
+            margin: 16px 0;
+            border-left: 4px solid #f56565;
+        }
+
+        .safety-notice h4 {
+            color: #c53030;
+            margin-bottom: 8px;
+            font-size: 15px;
+        }
+
+        .safety-notice p {
+            color: #4a5568;
+            line-height: 1.6;
+            margin: 0;
+        }
+
+        .risk-checklist {
+            margin: 20px 0;
+            padding: 16px;
+            background: white;
+            border-radius: 8px;
+            border: 1px solid #e2e8f0;
+        }
+
+        .checkbox-container {
+            display: flex;
+            align-items: center;
+            font-size: 15px;
+        }
+
+        .checkbox-container input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            margin-right: 10px;
+            cursor: pointer;
+        }
+
+        .signature-pad-wrapper {
+            position: relative;
+            border: 2px dashed #cbd5e0;
+            border-radius: 8px;
+            background: white;
+            margin: 20px 0;
+        }
+
+        .signature-pad {
+            display: block;
+            width: 100%;
+            height: 250px;
+            cursor: crosshair;
+        }
+
+        .signature-pad-placeholder {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            color: #a0aec0;
+            font-size: 16px;
+            pointer-events: none;
+        }
+
+        .signature-actions {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+
+        .signature-actions .btn {
+            flex: 1;
+        }
+
+        .signature-info {
+            background: #f7fafc;
+            padding: 12px;
+            border-radius: 6px;
+            font-size: 14px;
+            color: #4a5568;
+        }
+
+        .signature-info p {
+            margin: 4px 0;
+        }
+
+        .success-message {
+            text-align: center;
+            padding: 20px;
+        }
+
+        .success-message h2 {
+            color: #28a745;
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .success-message p {
+            color: #666;
+            font-size: 16px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="card">
+            <div class="card-header">
+                <h1>设备验证</h1>
+                <p>请输入您的姓名以验证预约</p>
+            </div>
+            <div class="card-body">
+                <div id="alert" class="alert"></div>
+
+                <div id="equipmentInfo" class="equipment-info">
+                    <h3>设备信息</h3>
+                    <div class="info-item">
+                        <label>设备名称：</label>
+                        <span id="equipName"></span>
+                    </div>
+                    <div class="info-item">
+                        <label>设备型号：</label>
+                        <span id="equipModel"></span>
+                    </div>
+                    <div class="info-item">
+                        <label>位置：</label>
+                        <span id="equipLocation"></span>
+                    </div>
+                    <div class="info-item">
+                        <label>状态：</label>
+                        <span id="equipStatus"></span>
+                    </div>
+                </div>
+
+                <form id="verifyForm">
+                    <div class="form-group">
+                        <label for="userName">请输入您的姓名</label>
+                        <input type="text" id="userName" placeholder="请输入与预约时一致的姓名" required>
+                    </div>
+                    <button type="submit" class="btn btn-primary" id="verifyBtn">验证预约</button>
+                </form>
+
+                <div id="bookingInfo" style="display: none; margin-top: 16px; padding: 14px; background: #e7f3ff; border-radius: 8px;">
+                    <h4 style="margin-bottom: 10px; color: #333;">预约信息</h4>
+                    <div class="info-item">
+                        <label>预约人：</label>
+                        <span id="bookingUserName"></span>
+                    </div>
+                    <div class="info-item">
+                        <label>开始时间：</label>
+                        <span id="bookingStartTime"></span>
+                    </div>
+                    <div class="info-item">
+                        <label>结束时间：</label>
+                        <span id="bookingEndTime"></span>
+                    </div>
+                    <div class="info-item">
+                        <label>使用状态：</label>
+                        <span id="usageStatus"></span>
+                    </div>
+                </div>
+
+                <div id="actionButtons" class="action-buttons">
+                    <button class="btn btn-primary" id="startUseBtn">开始使用</button>
+                    <button class="btn btn-primary" id="returnBtn" style="background: #28a745;">归还设备</button>
+                    <button class="btn btn-secondary" id="refreshBtn">刷新状态</button>
+                </div>
+
+                <!-- 高风险设备签名区域 -->
+                <div id="riskSignatureSection" style="display: none;">
+                    <!-- 未签名时显示风险同意书 -->
+                    <div id="riskAgreementContent">
+                        <div class="alert risk-alert" style="margin-bottom: 16px;">
+                            <strong>⚠️ 高风险设备</strong><br>
+                            该设备属于高风险设备，使用前必须签署风险同意书
+                        </div>
+
+                        <div class="risk-agreement-card">
+                            <h3>风险告知书</h3>
+
+                            <div class="risk-content">
+                                <p class="risk-intro">
+                                    <strong id="riskEquipName"></strong>
+                                </p>
+                                <p class="risk-intro" id="riskEquipModel" style="display: none;">
+                                    型号：<span id="riskEquipModelValue"></span>
+                                </p>
+
+                                <div class="safety-notice">
+                                    <h4>使用风险：</h4>
+                                    <p>本设备为高风险设备，使用过程中可能存在安全风险。请严格遵守操作规程，做好防护措施。</p>
+                                </div>
+
+                                <div class="risk-checklist">
+                                    <div class="checkbox-container">
+                                        <input type="checkbox" id="riskAcceptedCheckbox">
+                                        <label for="riskAcceptedCheckbox">我已阅读并理解设备风险，同意承担相应责任</label>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <button class="btn btn-danger" id="openSignatureBtn" style="width: 100%; background: #dc3545; border: none; padding: 14px; border-radius: 10px; font-size: 15px; font-weight: 600; color: white; cursor: pointer;" disabled>
+                                手写签名确认
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- 签名板 -->
+                    <div id="signaturePadSection" style="display: none;">
+                        <div class="signature-pad-wrapper">
+                            <canvas id="signatureCanvas" class="signature-pad"></canvas>
+                            <div class="signature-pad-placeholder" id="signaturePlaceholder">请在此区域签名</div>
+                        </div>
+
+                        <div class="signature-actions">
+                            <button class="btn btn-secondary" id="clearSignatureBtn">清空重签</button>
+                            <button class="btn btn-primary" id="submitSignatureBtn">确认签名</button>
+                        </div>
+
+                        <div class="signature-info">
+                            <p>签名人：<span id="signatureUserName"></span></p>
+                            <p>设备：<span id="signatureEquipName"></span></p>
+                        </div>
+                    </div>
+
+                    <!-- 签名成功提示 -->
+                    <div id="signatureSuccessSection" style="display: none;">
+                        <div class="success-message">
+                            <h2>✓ 风险同意书签署成功</h2>
+                            <p>已确认了解设备风险，可以继续预约流程</p>
+                            <button class="btn btn-primary" id="resetBtn" style="margin-top: 20px;">完成</button>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 预约流程成功提示（低风险设备或已签名） -->
+                <div id="bookingSuccessSection" style="display: none;">
+                    <div class="success-message">
+                        <h2>✓ 验证成功</h2>
+                        <p id="bookingSuccessText">设备验证通过</p>
+                        <button class="btn btn-primary" id="resetBtn2" style="margin-top: 20px;">重新验证</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // 获取URL参数
+        function getUrlParam(name) {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get(name);
+        }
+
+        // 获取API基础URL
+        function getApiBaseUrl() {
+            const currentOrigin = window.location.origin;
+            return `${currentOrigin}/api`;
+        }
+
+        // 获取CSRF token
+        function getCsrfToken() {
+            const name = 'csrftoken=';
+            const cookies = document.cookie.split(';');
+            for (let cookie of cookies) {
+                cookie = cookie.trim();
+                if (cookie.startsWith(name)) {
+                    return cookie.substring(name.length);
+                }
+            }
+            return null;
+        }
+
+        // 显示提示信息
+        function showAlert(message, type = 'error') {
+            const alert = document.getElementById('alert');
+            alert.textContent = message;
+            alert.className = `alert alert-${type}`;
+            alert.style.display = 'block';
+
+            setTimeout(() => {
+                alert.style.display = 'none';
+            }, 5000);
+        }
+
+        // 验证预约
+        document.getElementById('verifyForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            const qrData = getUrlParam('qr_data');
+            const userName = document.getElementById('userName').value.trim();
+            const flowType = getUrlParam('type'); // 获取流程类型
+
+            console.log('=== DEBUG mobile_verify.html ===');
+            console.log('URL type parameter:', flowType);
+            console.log('Checking: flowType === "booking"', flowType === 'booking');
+            console.log('=== END DEBUG ===');
+
+            if (!qrData) {
+                showAlert('缺少二维码数据，请重新扫码', 'error');
+                return;
+            }
+
+            if (!userName) {
+                showAlert('请输入您的姓名', 'error');
+                return;
+            }
+
+            const verifyBtn = document.getElementById('verifyBtn');
+            verifyBtn.disabled = true;
+            verifyBtn.textContent = '验证中...';
+
+            try {
+                const apiBaseUrl = getApiBaseUrl();
+                const csrfToken = getCsrfToken();
+                const headers = {
+                    'Content-Type': 'application/json',
+                };
+                if (csrfToken) {
+                    headers['X-CSRFToken'] = csrfToken;
+                }
+
+                // 根据流程类型选择API
+                let apiUrl;
+                if (flowType === 'booking') {
+                    // 预约流程：使用专门的API，允许查询所有状态的预约
+                    apiUrl = `${apiBaseUrl}/booking/api/verify-for-signature/`;
+                } else {
+                    // 设备使用流程：使用原有的API，查询已批准的预约
+                    apiUrl = `${apiBaseUrl}/equipment/scan/verify/`;
+                }
+
+                console.log('Calling API:', apiUrl);
+
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers,
+                    body: JSON.stringify({
+                        qr_data: qrData,
+                        real_name: userName
+                    }),
+                    credentials: 'include'
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    // 显示设备信息
+                    document.getElementById('equipmentInfo').style.display = 'block';
+                    document.getElementById('equipName').textContent = data.equipment.name;
+                    document.getElementById('equipModel').textContent = data.equipment.model || '未设置';
+                    document.getElementById('equipLocation').textContent = data.equipment.location || '未设置';
+
+                    const statusMap = {
+                        'AVAILABLE': '可用',
+                        'OCCUPIED': '使用中',
+                        'MAINTENANCE': '维护中',
+                        'OFFLINE': '离线'
+                    };
+                    const statusSpan = document.getElementById('equipStatus');
+                    statusSpan.textContent = statusMap[data.equipment.status] || data.equipment.status;
+                    statusSpan.className = `status-badge status-${data.equipment.status.toLowerCase()}`;
+
+                    // 显示预约信息
+                    if (data.booking && data.booking.booking_id) {
+                        document.getElementById('bookingInfo').style.display = 'block';
+                        document.getElementById('bookingUserName').textContent = data.booking.user_name || userName;
+
+                        if (data.booking.start_time) {
+                            const startTime = new Date(data.booking.start_time);
+                            document.getElementById('bookingStartTime').textContent =
+                                startTime.toLocaleString('zh-CN', { hour12: false });
+                        }
+
+                        if (data.booking.end_time) {
+                            const endTime = new Date(data.booking.end_time);
+                            document.getElementById('bookingEndTime').textContent =
+                                endTime.toLocaleString('zh-CN', { hour12: false });
+                        }
+
+                        const usageStatusMap = {
+                            'NOT_STARTED': '未开始',
+                            'NORMAL': '使用中',
+                            'SUSPENDED': '已暂停',
+                            'COMPLETED': '已完成'
+                        };
+                        document.getElementById('usageStatus').textContent =
+                            usageStatusMap[data.booking.usage_status] || data.booking.usage_status;
+
+                        // 显示操作按钮
+                        const actionButtons = document.getElementById('actionButtons');
+                        actionButtons.style.display = 'block';
+
+                        if (data.can_start_use) {
+                            document.getElementById('startUseBtn').style.display = 'block';
+                        } else {
+                            document.getElementById('startUseBtn').style.display = 'none';
+                        }
+
+                        if (data.can_return) {
+                            document.getElementById('returnBtn').style.display = 'block';
+                        } else {
+                            document.getElementById('returnBtn').style.display = 'none';
+                        }
+
+                        // 预约流程：显示不同的界面
+                        if (flowType === 'booking') {
+                            // 隐藏输入表单和操作按钮
+                            document.getElementById('verifyForm').style.display = 'none';
+                            document.getElementById('actionButtons').style.display = 'none';
+
+                            // 检查是否为高风险设备
+                            if (data.equipment.category && data.equipment.category.is_high_risk) {
+                                // 高风险设备：显示签名界面
+                                showRiskSignatureSection(data, userName);
+                            } else {
+                                // 低风险设备：直接显示成功
+                                showBookingSuccess('低风险设备验证通过', data.equipment.name);
+                            }
+                        } else {
+                            // 设备使用流程：显示操作按钮
+                            showAlert('验证成功！', 'success');
+                        }
+                    } else {
+                        if (flowType === 'booking') {
+                            showAlert('未找到该用户的预约记录', 'error');
+                        } else {
+                            showAlert('当前时间段没有有效的预约记录', 'error');
+                        }
+                    }
+
+                    // 只有非预约流程才隐藏输入表单
+                    if (flowType !== 'booking') {
+                        document.getElementById('verifyForm').style.display = 'none';
+                    }
+                } else {
+                    showAlert(data.error || '验证失败', 'error');
+                }
+            } catch (error) {
+                showAlert('网络错误，请稍后重试', 'error');
+            } finally {
+                verifyBtn.disabled = false;
+                verifyBtn.textContent = '验证预约';
+            }
+        });
+
+        // 开始使用
+        document.getElementById('startUseBtn').addEventListener('click', async () => {
+            const qrData = getUrlParam('qr_data');
+            const userName = document.getElementById('userName').value.trim();
+
+            const btn = document.getElementById('startUseBtn');
+            btn.disabled = true;
+            btn.textContent = '处理中...';
+
+            try {
+                const apiBaseUrl = getApiBaseUrl();
+                const csrfToken = getCsrfToken();
+                const headers = {
+                    'Content-Type': 'application/json',
+                };
+                if (csrfToken) {
+                    headers['X-CSRFToken'] = csrfToken;
+                }
+
+                const response = await fetch(`${apiBaseUrl}/equipment/scan/start-use/`, {
+                    method: 'POST',
+                    headers,
+                    body: JSON.stringify({
+                        qr_data: qrData,
+                        real_name: userName
+                    }),
+                    credentials: 'include'
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showAlert('开始使用成功！', 'success');
+                    setTimeout(() => {
+                        location.reload();
+                    }, 1500);
+                } else {
+                    showAlert(data.error || '操作失败', 'error');
+                }
+            } catch (error) {
+                showAlert('网络错误，请稍后重试', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '开始使用';
+            }
+        });
+
+        // 归还设备
+        document.getElementById('returnBtn').addEventListener('click', async () => {
+            if (!confirm('确定要归还设备吗？')) {
+                return;
+            }
+
+            const qrData = getUrlParam('qr_data');
+            const userName = document.getElementById('userName').value.trim();
+
+            const btn = document.getElementById('returnBtn');
+            btn.disabled = true;
+            btn.textContent = '处理中...';
+
+            try {
+                const apiBaseUrl = getApiBaseUrl();
+                const csrfToken = getCsrfToken();
+                const headers = {
+                    'Content-Type': 'application/json',
+                };
+                if (csrfToken) {
+                    headers['X-CSRFToken'] = csrfToken;
+                }
+
+                const response = await fetch(`${apiBaseUrl}/equipment/scan/return/`, {
+                    method: 'POST',
+                    headers,
+                    body: JSON.stringify({
+                        qr_data: qrData,
+                        real_name: userName
+                    }),
+                    credentials: 'include'
+                });
+
+                const data = await response.json();
+
+                if (data.success) {
+                    showAlert('设备归还成功！', 'success');
+                    setTimeout(() => {
+                        location.reload();
+                    }, 1500);
+                } else {
+                    showAlert(data.error || '操作失败', 'error');
+                }
+            } catch (error) {
+                showAlert('网络错误，请稍后重试', 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '归还设备';
+            }
+        });
+
+        // 刷新状态
+        document.getElementById('refreshBtn').addEventListener('click', () => {
+            location.reload();
+        });
+
+        // 页面加载时检查是否有二维码数据
+        window.addEventListener('load', () => {
+            const qrData = getUrlParam('qr_data');
+            if (!qrData) {
+                showAlert('缺少二维码数据，请重新扫码', 'error');
+            }
+        });
+
+        // ========== 高风险设备签名相关函数 ==========
+
+        // 显示高风险设备签名区域
+        function showRiskSignatureSection(data, userName) {
+            // 显示签名区域
+            document.getElementById('riskSignatureSection').style.display = 'block';
+
+            // 移除之前的事件监听器（避免重复添加）
+            const submitBtn = document.getElementById('submitSignatureBtn');
+            const clonedSubmitBtn = submitBtn.cloneNode(true);
+            submitBtn.parentNode.replaceChild(clonedSubmitBtn, submitBtn);
+
+            // 填充设备信息
+            document.getElementById('riskEquipName').textContent = data.equipment.name;
+            if (data.equipment.model) {
+                document.getElementById('riskEquipModel').style.display = 'block';
+                document.getElementById('riskEquipModelValue').textContent = data.equipment.model;
+            }
+
+            // 填充签名信息
+            document.getElementById('signatureUserName').textContent = userName;
+            document.getElementById('signatureEquipName').textContent = data.equipment.name;
+
+            // 风险同意复选框事件
+            const checkbox = document.getElementById('riskAcceptedCheckbox');
+            const openBtn = document.getElementById('openSignatureBtn');
+            checkbox.addEventListener('change', () => {
+                openBtn.disabled = !checkbox.checked;
+            });
+
+            // 打开签名板
+            openBtn.addEventListener('click', () => {
+                document.getElementById('riskAgreementContent').style.display = 'none';
+                document.getElementById('signaturePadSection').style.display = 'block';
+                initSignaturePad();
+            });
+
+            // 清空签名（重新获取按钮，因为可能已经被替换）
+            const clearBtn = document.getElementById('clearSignatureBtn');
+            clearBtn.addEventListener('click', clearSignature);
+
+            // 提交签名（使用之前克隆的按钮）
+            clonedSubmitBtn.addEventListener('click', () => {
+                submitSignature(data, userName);
+            });
+
+            // 完成按钮
+            document.getElementById('resetBtn').addEventListener('click', () => {
+                location.reload();
+            });
+        }
+
+        // 显示预约成功
+        function showBookingSuccess(message, equipmentName) {
+            document.getElementById('bookingSuccessSection').style.display = 'block';
+            document.getElementById('bookingSuccessText').textContent = message;
+            document.getElementById('resetBtn2').addEventListener('click', () => {
+                location.reload();
+            });
+        }
+
+        // 初始化签名板
+        function initSignaturePad() {
+            const canvas = document.getElementById('signatureCanvas');
+            const ctx = canvas.getContext('2d');
+            const placeholder = document.getElementById('signaturePlaceholder');
+
+            // 设置canvas尺寸
+            canvas.width = canvas.offsetWidth;
+            canvas.height = 250;
+
+            // 配置画笔
+            ctx.strokeStyle = '#000';
+            ctx.lineWidth = 2;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+
+            let isDrawing = false;
+            let hasSignature = false;
+
+            // 开始绘制
+            function startDrawing(e) {
+                isDrawing = true;
+                const rect = canvas.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                ctx.beginPath();
+                ctx.moveTo(x, y);
+            }
+
+            // 绘制过程
+            function draw(e) {
+                if (!isDrawing) return;
+                const rect = canvas.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+                ctx.lineTo(x, y);
+                ctx.stroke();
+                hasSignature = true;
+                if (placeholder.style.display !== 'none') {
+                    placeholder.style.display = 'none';
+                }
+            }
+
+            // 结束绘制
+            function stopDrawing() {
+                isDrawing = false;
+            }
+
+            // 鼠标事件
+            canvas.addEventListener('mousedown', startDrawing);
+            canvas.addEventListener('mousemove', draw);
+            canvas.addEventListener('mouseup', stopDrawing);
+            canvas.addEventListener('mouseout', stopDrawing);
+
+            // 触摸事件
+            canvas.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                if (e.touches.length === 1) {
+                    const touch = e.touches[0];
+                    const rect = canvas.getBoundingClientRect();
+                    const x = touch.clientX - rect.left;
+                    const y = touch.clientY - rect.top;
+                    ctx.beginPath();
+                    ctx.moveTo(x, y);
+                    isDrawing = true;
+                }
+            });
+
+            canvas.addEventListener('touchmove', (e) => {
+                e.preventDefault();
+                if (!isDrawing) return;
+                if (e.touches.length === 1) {
+                    const touch = e.touches[0];
+                    const rect = canvas.getBoundingClientRect();
+                    const x = touch.clientX - rect.left;
+                    const y = touch.clientY - rect.top;
+                    ctx.lineTo(x, y);
+                    ctx.stroke();
+                    hasSignature = true;
+                    if (placeholder.style.display !== 'none') {
+                        placeholder.style.display = 'none';
+                    }
+                }
+            });
+
+            canvas.addEventListener('touchend', (e) => {
+                e.preventDefault();
+                isDrawing = false;
+            });
+
+            // 将函数绑定到window对象，以便在事件监听器中使用
+            window.clearSignature = () => {
+                ctx.clearRect(0, 0, canvas.width, canvas.height);
+                hasSignature = false;
+                placeholder.style.display = 'block';
+            };
+
+            window.getSignatureData = () => {
+                return hasSignature ? canvas.toDataURL('image/png') : null;
+            };
+        }
+
+        // 清空签名
+        function clearSignature() {
+            if (window.clearSignature) {
+                window.clearSignature();
+            }
+        }
+
+        // 提交签名
+        async function submitSignature(data, userName) {
+            // 获取token（从URL参数中）
+            const token = getUrlParam('token');
+            console.log('=== DEBUG submitSignature ===');
+            console.log('Token from URL:', token);
+            console.log('User name:', userName);
+
+            if (!token) {
+                console.error('Token is missing!');
+                showAlert('缺少签名令牌，请重新扫码', 'error');
+                return;
+            }
+
+            // 使用window.getSignatureData()获取签名数据
+            const signatureImageData = window.getSignatureData();
+            if (!signatureImageData) {
+                showAlert('请先签名', 'error');
+                return;
+            }
+
+            const btn = document.getElementById('submitSignatureBtn');
+            btn.disabled = true;
+            btn.textContent = '提交中...';
+
+            try {
+                const apiBaseUrl = getApiBaseUrl();
+                console.log('API Base URL:', apiBaseUrl);
+                const csrfToken = getCsrfToken();
+                console.log('CSRF Token:', csrfToken ? 'Found' : 'Not found');
+
+                const headers = {
+                    'Content-Type': 'application/json',
+                };
+                if (csrfToken) {
+                    headers['X-CSRFToken'] = csrfToken;
+                }
+
+                const requestBody = {
+                    token: token,
+                    signature_data: JSON.stringify({ image: signatureImageData }),  // 作为矢量数据存储
+                    signature_image: signatureImageData,  // 作为图片数据存储
+                    user_name: userName
+                };
+                console.log('Request body:', JSON.stringify(requestBody, null, 2));
+                console.log('API URL:', `${apiBaseUrl}/booking/signatures/mobile/`);
+
+                const response = await fetch(`${apiBaseUrl}/booking/signatures/mobile/`, {
+                    method: 'POST',
+                    headers,
+                    body: JSON.stringify(requestBody),
+                    credentials: 'include'
+                });
+
+                console.log('Response status:', response.status);
+                const result = await response.json();
+                console.log('Response data:', result);
+
+                if (result.success) {
+                    console.log('Signature submitted successfully!');
+                    // 隐藏签名板，显示成功提示
+                    document.getElementById('signaturePadSection').style.display = 'none';
+                    document.getElementById('signatureSuccessSection').style.display = 'block';
+                } else {
+                    showAlert(result.error || '签名提交失败', 'error');
+                }
+            } catch (error) {
+                console.error('Signature submission error:', error);
+                showAlert('签名提交失败：' + error.message, 'error');
+            } finally {
+                btn.disabled = false;
+                btn.textContent = '确认签名';
+            }
+        }
+    </script>
+</body>
+</html>

@@ -1,0 +1,268 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+
+{% block title %}{{ title }}{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+    <a href="{% url 'admin:index' %}">首页</a>
+    &rsaquo; <a href="{% url 'admin:app_list' app_label=opts.app_label %}">{{ opts.app_config.verbose_name }}</a>
+    &rsaquo; <a href="{% url 'admin:'|add:opts.app_label|add:'_'|add:opts.model_name|add:'_changelist' %}">{{ opts.verbose_name_plural|capfirst }}</a>
+    &rsaquo; {{ title }}
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="bulk-operations-container">
+    <h1>{{ title }}</h1>
+    
+    <div class="bulk-operations-form">
+        <form method="post" id="bulk-form">
+            {% csrf_token %}
+            
+            <div class="form-section">
+                <h3>选择操作</h3>
+                <div class="operation-options">
+                    <label class="operation-option">
+                        <input type="radio" name="operation" value="delete" required>
+                        <div class="option-content">
+                            <div class="option-icon">🗑️</div>
+                            <div class="option-text">
+                                <strong>批量删除</strong>
+                                <p>永久删除选中的项目</p>
+                            </div>
+                        </div>
+                    </label>
+                    
+                    <label class="operation-option">
+                        <input type="radio" name="operation" value="export" required>
+                        <div class="option-content">
+                            <div class="option-icon">📊</div>
+                            <div class="option-text">
+                                <strong>导出数据</strong>
+                                <p>将选中项目导出为CSV文件</p>
+                            </div>
+                        </div>
+                    </label>
+                    
+                    <label class="operation-option">
+                        <input type="radio" name="operation" value="archive" required>
+                        <div class="option-content">
+                            <div class="option-icon">📦</div>
+                            <div class="option-text">
+                                <strong>批量归档</strong>
+                                <p>将选中项目标记为已归档</p>
+                            </div>
+                        </div>
+                    </label>
+                </div>
+            </div>
+            
+            <div class="form-section">
+                <h3>选择项目</h3>
+                <div class="selection-info">
+                    <p>请在列表页面选择要操作的项目，然后返回此页面执行操作。</p>
+                    <div class="selection-count">
+                        已选择: <span id="selected-count">0</span> 个项目
+                    </div>
+                </div>
+            </div>
+            
+            <div class="form-actions">
+                <button type="submit" class="btn btn-primary">执行操作</button>
+                <a href="{% url 'admin:'|add:opts.app_label|add:'_'|add:opts.model_name|add:'_changelist' %}" class="btn btn-secondary">返回列表</a>
+            </div>
+        </form>
+    </div>
+</div>
+
+<style>
+.bulk-operations-container {
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+.bulk-operations-form {
+    background: white;
+    border-radius: 8px;
+    padding: 30px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.form-section {
+    margin-bottom: 30px;
+}
+
+.form-section h3 {
+    color: #333;
+    margin-bottom: 15px;
+    border-bottom: 2px solid #007bff;
+    padding-bottom: 8px;
+}
+
+.operation-options {
+    display: grid;
+    gap: 15px;
+}
+
+.operation-option {
+    display: block;
+    cursor: pointer;
+    border: 2px solid #e9ecef;
+    border-radius: 8px;
+    padding: 0;
+    transition: all 0.3s ease;
+}
+
+.operation-option:hover {
+    border-color: #007bff;
+    box-shadow: 0 2px 8px rgba(0,123,255,0.2);
+}
+
+.operation-option input[type="radio"] {
+    display: none;
+}
+
+.operation-option input[type="radio"]:checked + .option-content {
+    background: #e3f2fd;
+    border-color: #007bff;
+}
+
+.option-content {
+    display: flex;
+    align-items: center;
+    padding: 20px;
+    border-radius: 6px;
+    transition: all 0.3s ease;
+}
+
+.option-icon {
+    font-size: 2.5em;
+    margin-right: 20px;
+    opacity: 0.7;
+}
+
+.option-text strong {
+    display: block;
+    font-size: 1.2em;
+    color: #333;
+    margin-bottom: 5px;
+}
+
+.option-text p {
+    color: #666;
+    margin: 0;
+    font-size: 0.9em;
+}
+
+.selection-info {
+    background: #f8f9fa;
+    border-radius: 6px;
+    padding: 20px;
+    text-align: center;
+}
+
+.selection-count {
+    font-size: 1.2em;
+    font-weight: bold;
+    color: #007bff;
+    margin-top: 10px;
+}
+
+.form-actions {
+    display: flex;
+    gap: 15px;
+    justify-content: center;
+    margin-top: 30px;
+}
+
+.btn {
+    padding: 12px 30px;
+    border: none;
+    border-radius: 5px;
+    font-size: 1em;
+    cursor: pointer;
+    text-decoration: none;
+    display: inline-block;
+    text-align: center;
+    transition: all 0.3s ease;
+}
+
+.btn-primary {
+    background: #007bff;
+    color: white;
+}
+
+.btn-primary:hover {
+    background: #0056b3;
+}
+
+.btn-secondary {
+    background: #6c757d;
+    color: white;
+}
+
+.btn-secondary:hover {
+    background: #545b62;
+    text-decoration: none;
+}
+
+@media (max-width: 768px) {
+    .bulk-operations-container {
+        padding: 10px;
+    }
+    
+    .bulk-operations-form {
+        padding: 20px;
+    }
+    
+    .option-content {
+        flex-direction: column;
+        text-align: center;
+    }
+    
+    .option-icon {
+        margin-right: 0;
+        margin-bottom: 10px;
+    }
+    
+    .form-actions {
+        flex-direction: column;
+    }
+}
+</style>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // 从localStorage获取选中的项目数量
+    const selectedItems = JSON.parse(localStorage.getItem('admin_selected_items') || '[]');
+    document.getElementById('selected-count').textContent = selectedItems.length;
+    
+    // 如果没有选中项目，禁用提交按钮
+    const submitBtn = document.querySelector('button[type="submit"]');
+    if (selectedItems.length === 0) {
+        submitBtn.disabled = true;
+        submitBtn.textContent = '请先选择项目';
+    }
+    
+    // 表单提交时添加选中的项目ID
+    document.getElementById('bulk-form').addEventListener('submit', function(e) {
+        if (selectedItems.length === 0) {
+            e.preventDefault();
+            alert('请先在列表页面选择要操作的项目');
+            return;
+        }
+        
+        // 添加隐藏字段
+        selectedItems.forEach(function(id) {
+            const input = document.createElement('input');
+            input.type = 'hidden';
+            input.name = 'selected_ids';
+            input.value = id;
+            this.appendChild(input);
+        }.bind(this));
+    });
+});
+</script>
+{% endblock %}

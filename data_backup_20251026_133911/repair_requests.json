@@ -1,0 +1,272 @@
+[
+{
+  "model": "maintenance.repairrequest",
+  "pk": 1,
+  "fields": {
+    "equipment": 5,
+    "reporter": 5,
+    "fault_description": "软件界面卡死，无法进行参数设置",
+    "fault_images": [],
+    "priority": "URGENT",
+    "status": "COMPLETED",
+    "assigned_to": 7,
+    "repair_notes": "已更换故障部件，设备恢复正常运行",
+    "repair_cost": "91.00",
+    "completed_at": "2025-10-19T04:44:29.107Z",
+    "created_at": "2025-10-26T04:44:29.110Z",
+    "updated_at": "2025-10-26T04:44:29.110Z"
+  }
+},
+{
+  "model": "maintenance.repairrequest",
+  "pk": 2,
+  "fields": {
+    "equipment": 21,
+    "reporter": 6,
+    "fault_description": "传感器读数异常，数据不准确",
+    "fault_images": [],
+    "priority": "LOW",
+    "status": "COMPLETED",
+    "assigned_to": 7,
+    "repair_notes": "完成",
+    "repair_cost": "0.00",
+    "completed_at": "2025-10-26T04:58:00.184Z",
+    "created_at": "2025-10-26T04:44:29.133Z",
+    "updated_at": "2025-10-26T04:58:00.185Z"
+  }
+},
+{
+  "model": "maintenance.repairrequest",
+  "pk": 3,
+  "fields": {
+    "equipment": 4,
+    "reporter": 5,
+    "fault_description": "温度控制系统失效，无法达到设定温度",
+    "fault_images": [],
+    "priority": "MEDIUM",
+    "status": "PENDING",
+    "assigned_to": null,
+    "repair_notes": "",
+    "repair_cost": "0.00",
+    "completed_at": null,
+    "created_at": "2025-10-26T04:44:29.154Z",
+    "updated_at": "2025-10-26T04:44:29.154Z"
+  }
+},
+{
+  "model": "maintenance.repairrequest",
+  "pk": 4,
+  "fields": {
+    "equipment": 2,
+    "reporter": 5,
+    "fault_description": "设备外壳有裂纹，存在安全隐患",
+    "fault_images": [],
+    "priority": "URGENT",
+    "status": "COMPLETED",
+    "assigned_to": 7,
+    "repair_notes": "已更换故障部件，设备恢复正常运行",
+    "repair_cost": "159.00",
+    "completed_at": "2025-10-06T04:44:29.165Z",
+    "created_at": "2025-10-26T04:44:29.166Z",
+    "updated_at": "2025-10-26T04:44:29.166Z"
+  }
+},
+{
+  "model": "maintenance.repairrequest",
+  "pk": 5,
+  "fields": {
+    "equipment": 6,
+    "reporter": 5,
+    "fault_description": "设备精度下降，加工误差超出允许范围",
+    "fault_images": [],
+    "priority": "URGENT",
+    "status": "COMPLETED",
+    "assigned_to": 7,
+    "repair_notes": "已更换故障部件，设备恢复正常运行",
+    "repair_cost": "101.00",
+    "completed_at": "2025-10-17T04:44:29.184Z",
+    "created_at": "2025-10-26T04:44:29.186Z",
+    "updated_at": "2025-10-26T04:44:29.186Z"
+  }
+},
+{
+  "model": "maintenance.repairrequest",
+  "pk": 6,
+  "fields": {
+    "equipment": 5,
+    "reporter": 6,
+    "fault_description": "机械臂动作不流畅，定位不准确",
+    "fault_images": [],
+    "priority": "URGENT",
+    "status": "COMPLETED",
+    "assigned_to": 7,
+    "repair_notes": "已更换故障部件，设备恢复正常运行",
+    "repair_cost": "365.00",
+    "completed_at": "2025-10-07T04:44:29.206Z",
+    "created_at": "2025-10-26T04:44:29.206Z",
+    "updated_at": "2025-10-26T04:44:29.207Z"
+  }
+},
+{
+  "model": "maintenance.repairrequest",
+  "pk": 7,
+  "fields": {
+    "equipment": 6,
+    "reporter": 6,
+    "fault_description": "电源指示灯闪烁，设备间歇性断电",
+    "fault_images": [],
+    "priority": "HIGH",
+    "status": "IN_PROGRESS",
+    "assigned_to": 7,
+    "repair_notes": "正在等待配件到货",
+    "repair_cost": "0.00",
+    "completed_at": null,
+    "created_at": "2025-10-26T04:44:29.227Z",
+    "updated_at": "2025-10-26T04:44:29.227Z"
+  }
+},
+{
+  "model": "maintenance.repairrequest",
+  "pk": 8,
+  "fields": {
+    "equipment": 2,
+    "reporter": 6,
+    "fault_description": "机械臂动作不流畅，定位不准确",
+    "fault_images": [],
+    "priority": "LOW",
+    "status": "COMPLETED",
+    "assigned_to": 7,
+    "repair_notes": "已更换故障部件，设备恢复正常运行",
+    "repair_cost": "206.00",
+    "completed_at": "2025-10-06T04:44:29.248Z",
+    "created_at": "2025-10-26T04:44:29.248Z",
+    "updated_at": "2025-10-26T04:44:29.248Z"
+  }
+},
+{
+  "model": "maintenance.repairrequest",
+  "pk": 9,
+  "fields": {
+    "equipment": 2,
+    "reporter": 5,
+    "fault_description": "设备外壳有裂纹，存在安全隐患",
+    "fault_images": [],
+    "priority": "MEDIUM",
+    "status": "COMPLETED",
+    "assigned_to": 7,
+    "repair_notes": "已更换故障部件，设备恢复正常运行",
+    "repair_cost": "354.00",
+    "completed_at": "2025-10-16T04:44:29.267Z",
+    "created_at": "2025-10-26T04:44:29.268Z",
+    "updated_at": "2025-10-26T04:44:29.268Z"
+  }
+},
+{
+  "model": "maintenance.repairrequest",
+  "pk": 10,
+  "fields": {
+    "equipment": 4,
+    "reporter": 6,
+    "fault_description": "机械臂动作不流畅，定位不准确",
+    "fault_images": [],
+    "priority": "MEDIUM",
+    "status": "IN_PROGRESS",
+    "assigned_to": 7,
+    "repair_notes": "正在等待配件到货",
+    "repair_cost": "0.00",
+    "completed_at": null,
+    "created_at": "2025-10-26T04:44:29.288Z",
+    "updated_at": "2025-10-26T04:44:29.288Z"
+  }
+},
+{
+  "model": "maintenance.repairrequest",
+  "pk": 11,
+  "fields": {
+    "equipment": 4,
+    "reporter": 6,
+    "fault_description": "设备无法正常启动，显示屏黑屏",
+    "fault_images": [],
+    "priority": "URGENT",
+    "status": "IN_PROGRESS",
+    "assigned_to": 7,
+    "repair_notes": "正在检查设备故障原因",
+    "repair_cost": "0.00",
+    "completed_at": null,
+    "created_at": "2025-10-26T04:44:29.306Z",
+    "updated_at": "2025-10-26T04:44:29.306Z"
+  }
+},
+{
+  "model": "maintenance.repairrequest",
+  "pk": 12,
+  "fields": {
+    "equipment": 2,
+    "reporter": 5,
+    "fault_description": "设备运行时发出异常噪音，疑似轴承问题",
+    "fault_images": [],
+    "priority": "HIGH",
+    "status": "IN_PROGRESS",
+    "assigned_to": 7,
+    "repair_notes": "正在检查设备故障原因",
+    "repair_cost": "0.00",
+    "completed_at": null,
+    "created_at": "2025-10-26T04:44:29.328Z",
+    "updated_at": "2025-10-26T04:44:29.328Z"
+  }
+},
+{
+  "model": "maintenance.repairrequest",
+  "pk": 13,
+  "fields": {
+    "equipment": 4,
+    "reporter": 5,
+    "fault_description": "设备运行时发出异常噪音，疑似轴承问题",
+    "fault_images": [],
+    "priority": "LOW",
+    "status": "COMPLETED",
+    "assigned_to": 7,
+    "repair_notes": "已更换故障部件，设备恢复正常运行",
+    "repair_cost": "192.00",
+    "completed_at": "2025-10-05T04:44:29.349Z",
+    "created_at": "2025-10-26T04:44:29.350Z",
+    "updated_at": "2025-10-26T04:44:29.350Z"
+  }
+},
+{
+  "model": "maintenance.repairrequest",
+  "pk": 14,
+  "fields": {
+    "equipment": 5,
+    "reporter": 5,
+    "fault_description": "设备外壳有裂纹，存在安全隐患",
+    "fault_images": [],
+    "priority": "HIGH",
+    "status": "IN_PROGRESS",
+    "assigned_to": 7,
+    "repair_notes": "正在检查设备故障原因",
+    "repair_cost": "0.00",
+    "completed_at": null,
+    "created_at": "2025-10-26T04:44:29.370Z",
+    "updated_at": "2025-10-26T04:44:29.370Z"
+  }
+},
+{
+  "model": "maintenance.repairrequest",
+  "pk": 15,
+  "fields": {
+    "equipment": 4,
+    "reporter": 5,
+    "fault_description": "设备无法正常启动，显示屏黑屏",
+    "fault_images": [],
+    "priority": "HIGH",
+    "status": "IN_PROGRESS",
+    "assigned_to": 7,
+    "repair_notes": "正在等待配件到货",
+    "repair_cost": "0.00",
+    "completed_at": null,
+    "created_at": "2025-10-26T04:44:29.389Z",
+    "updated_at": "2025-10-26T04:44:29.389Z"
+  }
+}
+]

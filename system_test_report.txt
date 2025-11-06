@@ -1,0 +1,100 @@
+================================================================================
+🎯 实验室设备管理系统 - 全模块功能测试报告
+================================================================================
+📅 测试时间: 2025-11-01 20:05:46
+🎯 测试范围: 全部7个功能模块
+⏱️ 测试耗时: 0:00:00.620031
+
+📊 测试总体概况
+----------------------------------------
+✅ 总测试数: 30
+✅ 通过测试: 29
+❌ 失败测试: 1
+📈 成功率: 96.67%
+🏥 系统状态: HEALTHY
+
+🔍 系统环境检查
+----------------------------------------
+模块状态: 5/6 通过 (83.3%)
+  ✅ database_connection: 数据库连接正常
+  ✅ config_debug: DEBUG=True
+  ✅ config_system_name: SYSTEM_NAME=实验室设备管理系统
+  ✅ config_booking_advance_hours: BOOKING_ADVANCE_HOURS=0
+  ✅ config_database_path: DATABASE_PATH=e:\AAAAAAA\programm\Control_System\lab_equipment.db
+  ❌ database_tables: 缺少表: ['auth_user', 'equipment_equipment', 'booking_bookingrequest', 'approval_approvalrecord', 'maintenance_repairrequest']
+
+🔐 用户认证系统
+----------------------------------------
+模块状态: 4/4 通过 (100.0%)
+  ✅ user_model: 用户模型正常 (4个用户)
+  ✅ user_creation: 用户创建功能正常
+  ✅ login_function: 登录功能正常
+  ✅ role_system: 角色系统配置正常 (5个角色)
+
+🔧 设备管理系统
+----------------------------------------
+模块状态: 4/4 通过 (100.0%)
+  ✅ equipment_model: 设备模型正常 (4个设备)
+  ✅ category_model: 设备分类正常 (17个分类)
+  ✅ laboratory_model: 实验室模型正常 (5个实验室)
+  ✅ status_system: 设备状态系统正常 (4种状态)
+
+📅 预约管理系统
+----------------------------------------
+模块状态: 4/4 通过 (100.0%)
+  ✅ booking_model: 预约模型正常 (6个预约)
+  ✅ status_system: 预约状态系统正常 (5种状态)
+  ✅ booking_config: 预约配置正常 (提前:0h, 取消:2h, 最长:8h)
+  ✅ time_validation: 时间验证逻辑可用
+
+✅ 审批管理系统
+----------------------------------------
+模块状态: 3/3 通过 (100.0%)
+  ✅ approval_model: 审批模型正常 (0个工作流, 0个步骤)
+  ✅ approval_flow: 审批流程正常 (0个活跃工作流)
+  ✅ permission_check: 权限检查配置正常 (3个角色有审批权)
+
+🔨 维护管理系统
+----------------------------------------
+模块状态: 3/3 通过 (100.0%)
+  ✅ repair_model: 维修模型正常 (1个维修记录)
+  ✅ repair_status: 维修状态系统正常 (4种状态)
+  ✅ priority_system: 优先级系统正常 (4个级别)
+
+📊 统计分析系统
+----------------------------------------
+模块状态: 3/3 通过 (100.0%)
+  ✅ statistics_views: 统计视图模块可用
+  ✅ data_statistics: 数据统计正常: {'users': 5, 'equipment': 4, 'bookings': 6}
+  ✅ report_system: 报表系统配置正常
+
+⚙️ 系统管理功能
+----------------------------------------
+模块状态: 3/3 通过 (100.0%)
+  ✅ system_config: 系统配置正常: {'name': '实验室设备管理系统', 'version': '1.0.0', 'timezone': 'Asia/Shanghai'}
+  ✅ media_config: 文件配置正常
+  ✅ backup_system: 备份系统正常 (3个备份)
+
+
+
+🏥 系统健康度评分
+==============================
+🟢 健康度: 96.67% - 优秀
+
+🟡 系统环境: 83.3% (5/6)
+🟢 用户认证: 100.0% (4/4)
+🟢 设备管理: 100.0% (4/4)
+🟢 预约管理: 100.0% (4/4)
+🟢 审批管理: 100.0% (3/3)
+🟢 维护管理: 100.0% (3/3)
+🟢 统计分析: 100.0% (3/3)
+🟢 系统管理: 100.0% (3/3)
+
+
+🔧 问题分析与修复建议
+==================================================
+发现 1 个问题需要修复:
+
+❌ 问题 1: environment.database_tables
+   描述: 缺少表: ['auth_user', 'equipment_equipment', 'booking_bookingrequest', 'approval_approvalrecord', 'maintenance_repairrequest']
+   修复建议: 运行 'python manage.py migrate' 创建缺失的数据库表

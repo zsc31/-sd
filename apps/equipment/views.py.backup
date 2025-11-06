@@ -1,0 +1,379 @@
+# 设备管理视图
+from rest_framework import generics, filters, status
+from rest_framework.decorators import api_view, permission_classes
+from rest_framework.response import Response
+from django_filters.rest_framework import DjangoFilterBackend
+from django.db.models import Q
+from .models import Equipment, EquipmentCategory, Laboratory
+from .serializers import EquipmentSerializer, EquipmentDetailSerializer, EquipmentCategorySerializer, LaboratorySerializer
+from apps.authentication.permissions import IsLabAdminOrSysAdmin, RoleBasedPermission
+import qrcode
+from io import BytesIO
+import base64
+
+class EquipmentListView(generics.ListAPIView):
+    """设备列表视图"""
+    queryset = Equipment.objects.all()
+    serializer_class = EquipmentSerializer
+    filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
+    filterset_fields = ['category', 'laboratory', 'status']
+    search_fields = ['name', 'model', 'serial_number']
+    ordering_fields = ['name', 'created_at', 'status']
+    ordering = ['name']
+    
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        
+        # 按状态筛选
+        status_filter = self.request.query_params.get('status')
+        if status_filter:
+            queryset = queryset.filter(status=status_filter)
+        
+        # 按分类筛选
+        category_filter = self.request.query_params.get('category')
+        if category_filter:
+            queryset = queryset.filter(category_id=category_filter)
+        
+        # 按实验室筛选
+        lab_filter = self.request.query_params.get('laboratory')
+        if lab_filter:
+            queryset = queryset.filter(laboratory_id=lab_filter)
+        
+        # 关键词搜索
+        search = self.request.query_params.get('search')
+        if search:
+            queryset = queryset.filter(
+                Q(name__icontains=search) |
+                Q(model__icontains=search) |
+                Q(serial_number__icontains=search)
+            )
+        
+        return queryset.select_related('category', 'laboratory')
+
+class EquipmentDetailView(generics.RetrieveAPIView):
+    """设备详情视图"""
+    queryset = Equipment.objects.all()
+    serializer_class = EquipmentDetailSerializer
+    permission_classes = []  # 允许所有认证用户查看设备详情
+    
+    def get_object(self):
+        obj = super().get_object()
+        # 记录设备查看次数（可用于统计）
+        return obj
+
+class EquipmentManageView(generics.ListCreateAPIView):
+    """设备管理视图（管理员）"""
+    queryset = Equipment.objects.all()
+    serializer_class = EquipmentSerializer
+    filter_backends = [DjangoFilterBackend, filters.SearchFilter, filters.OrderingFilter]
+    filterset_fields = ['category', 'laboratory', 'status']
+    search_fields = ['name', 'model', 'serial_number']
+    ordering_fields = ['name', 'created_at', 'status']
+    ordering = ['name']
+    
+    def get_permissions(self):
+        # GET请求允许所有认证用户，POST请求需要管理员权限
+        if self.request.method == 'POST':
+            return [IsLabAdminOrSysAdmin()]
+        return []
+    
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        
+        # 按状态筛选
+        status_filter = self.request.query_params.get('status')
+        if status_filter:
+            queryset = queryset.filter(status=status_filter)
+        
+        # 按分类筛选
+        category_filter = self.request.query_params.get('category')
+        if category_filter:
+            queryset = queryset.filter(category_id=category_filter)
+        
+        # 按实验室筛选
+        lab_filter = self.request.query_params.get('laboratory')
+        if lab_filter:
+            queryset = queryset.filter(laboratory_id=lab_filter)
+        
+        # 关键词搜索
+        search = self.request.query_params.get('search')
+        if search:
+            queryset = queryset.filter(
+                Q(name__icontains=search) |
+                Q(model__icontains=search) |
+                Q(serial_number__icontains=search)
+            )
+        
+        return queryset.select_related('category', 'laboratory')
+    
+    def perform_create(self, serializer):
+        equipment = serializer.save()
+        # 生成二维码
+        self.generate_qr_code(equipment)
+    
+    def generate_qr_code(self, equipment):
+        """生成设备二维码"""
+        qr_data = f"equipment:{equipment.id}:{equipment.qr_code}"
+        qr = qrcode.QRCode(version=1, box_size=10, border=5)
+        qr.add_data(qr_data)
+        qr.make(fit=True)
+        
+        # 保存二维码图片（这里简化处理，实际应保存到文件系统）
+        img = qr.make_image(fill_color="black", back_color="white")
+        buffer = BytesIO()
+        img.save(buffer, format='PNG')
+        # 可以将二维码保存到设备记录或文件系统
+
+class EquipmentUpdateView(generics.RetrieveUpdateDestroyAPIView):
+    """设备更新视图（管理员）"""
+    queryset = Equipment.objects.all()
+    serializer_class = EquipmentSerializer
+    permission_classes = [IsLabAdminOrSysAdmin]
+
+class EquipmentCategoryListView(generics.ListCreateAPIView):
+    """设备分类视图"""
+    queryset = EquipmentCategory.objects.all().order_by('name')
+    serializer_class = EquipmentCategorySerializer
+    filter_backends = [filters.OrderingFilter]
+    ordering_fields = ['name', 'id']
+    ordering = ['name']  # 按名称排序，确保分页结果一致
+    
+    def get_permissions(self):
+        if self.request.method == 'POST':
+            return [IsLabAdminOrSysAdmin()]
+        return []
+
+class EquipmentCategoryDetailView(generics.RetrieveUpdateDestroyAPIView):
+    """设备分类详情视图（管理员）"""
+    queryset = EquipmentCategory.objects.all()
+    serializer_class = EquipmentCategorySerializer
+    permission_classes = [IsLabAdminOrSysAdmin]
+    
+    def destroy(self, request, *args, **kwargs):
+        """删除设备分类前检查是否有关联设备"""
+        category = self.get_object()
+        
+        # 检查是否有关联的设备
+        equipment_count = category.equipments.count()
+        if equipment_count > 0:
+            return Response({
+                'error': f'无法删除该分类，还有 {equipment_count} 个设备使用此分类。请先将这些设备移动到其他分类或删除这些设备。',
+                'equipment_count': equipment_count
+            }, status=status.HTTP_400_BAD_REQUEST)
+        
+        return super().destroy(request, *args, **kwargs)
+
+class LaboratoryListView(generics.ListCreateAPIView):
+    """实验室列表视图"""
+    queryset = Laboratory.objects.all()
+    serializer_class = LaboratorySerializer
+    filter_backends = [filters.SearchFilter, filters.OrderingFilter]
+    search_fields = ['name', 'location', 'description']
+    ordering_fields = ['name', 'created_at']
+    ordering = ['name']
+    
+    def get_permissions(self):
+        if self.request.method == 'POST':
+            return [IsLabAdminOrSysAdmin()]
+        return []
+    
+    def get_queryset(self):
+        queryset = super().get_queryset()
+        # 只显示启用的实验室（除非是管理员查看）
+        if not (hasattr(self.request.user, 'role') and self.request.user.role in ['LAB_ADMIN', 'SYS_ADMIN']):
+            queryset = queryset.filter(is_active=True)
+        return queryset.select_related('manager')
+
+class LaboratoryDetailView(generics.RetrieveUpdateDestroyAPIView):
+    """实验室详情视图"""
+    queryset = Laboratory.objects.all()
+    serializer_class = LaboratorySerializer
+    permission_classes = [IsLabAdminOrSysAdmin]
+
+@api_view(['GET'])
+def equipment_qr_code(request, equipment_id):
+    """获取设备二维码"""
+    try:
+        equipment = Equipment.objects.get(id=equipment_id)
+        qr_data = f"equipment:{equipment.id}:{equipment.qr_code}"
+        
+        qr = qrcode.QRCode(version=1, box_size=10, border=5)
+        qr.add_data(qr_data)
+        qr.make(fit=True)
+        
+        img = qr.make_image(fill_color="black", back_color="white")
+        buffer = BytesIO()
+        img.save(buffer, format='PNG')
+        img_str = base64.b64encode(buffer.getvalue()).decode()
+        
+        return Response({
+            'qr_code': f"data:image/png;base64,{img_str}",
+            'equipment': equipment.name
+        })
+    except Equipment.DoesNotExist:
+        return Response({'error': '设备不存在'}, status=status.HTTP_404_NOT_FOUND)
+
+@api_view(['POST'])
+@permission_classes([RoleBasedPermission])
+def scan_equipment(request):
+    """扫描设备二维码"""
+    qr_data = request.data.get('qr_data')
+    if not qr_data or not qr_data.startswith('equipment:'):
+        return Response({'error': '无效的二维码'}, status=status.HTTP_400_BAD_REQUEST)
+    
+    try:
+        _, equipment_id, qr_code = qr_data.split(':')
+        equipment = Equipment.objects.get(id=equipment_id, qr_code=qr_code)
+        
+        return Response({
+            'equipment': EquipmentDetailSerializer(equipment).data,
+            'message': '扫描成功'
+        })
+    except (ValueError, Equipment.DoesNotExist):
+        return Response({'error': '设备不存在或二维码无效'}, status=status.HTTP_404_NOT_FOUND)
+
+@api_view(['GET'])
+@permission_classes([RoleBasedPermission])
+def equipment_status(request):
+    """获取设备状态概览"""
+    try:
+        # 获取前10个设备的状态信息
+        equipment_list = Equipment.objects.select_related('laboratory').order_by('name')[:10]
+        
+        status_data = []
+        for equipment in equipment_list:
+            status_data.append({
+                'id': equipment.id,
+                'name': equipment.name,
+                'location': equipment.laboratory.name if equipment.laboratory else '未分配',
+                'status': equipment.status
+            })
+        
+        return Response({'results': status_data})
+    except Exception as error:
+        return Response({'error': str(error)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+@api_view(['PATCH'])
+@permission_classes([IsLabAdminOrSysAdmin])
+def update_equipment_status(request, equipment_id):
+    """快速修改设备状态（仅管理员）"""
+    try:
+        equipment = Equipment.objects.get(id=equipment_id)
+        new_status = request.data.get('status')
+        
+        # 验证状态值
+        from config import EQUIPMENT_STATUS
+        if new_status not in EQUIPMENT_STATUS:
+            return Response({'error': '无效的状态值'}, status=status.HTTP_400_BAD_REQUEST)
+        
+        old_status = equipment.status
+        equipment.status = new_status
+        equipment.save()
+        
+        # 记录状态变更日志（可选）
+        import logging
+        logger = logging.getLogger('django')
+        logger.info(f'设备状态修改: {equipment.name} ({equipment.id}) 从 {old_status} 改为 {new_status} - 操作人: {request.user.username}')
+        
+        return Response({
+            'message': '设备状态修改成功',
+            'equipment': {
+                'id': equipment.id,
+                'name': equipment.name,
+                'status': equipment.status
+            }
+        })
+    except Equipment.DoesNotExist:
+        return Response({'error': '设备不存在'}, status=status.HTTP_404_NOT_FOUND)
+    except Exception as error:
+        return Response({'error': str(error)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+@api_view(['PATCH'])
+@permission_classes([IsLabAdminOrSysAdmin])
+def update_laboratory_status(request, laboratory_id):
+    """修改实验室状态（启用/禁用）"""
+    try:
+        laboratory = Laboratory.objects.get(id=laboratory_id)
+        is_active = request.data.get('is_active')
+        
+        if is_active is None:
+            return Response({'error': '缺少is_active参数'}, status=status.HTTP_400_BAD_REQUEST)
+        
+        old_status = laboratory.is_active
+        laboratory.is_active = bool(is_active)
+        laboratory.save()
+        
+        # 记录状态变更日志
+        import logging
+        logger = logging.getLogger('django')
+        status_text = '启用' if laboratory.is_active else '禁用'
+        logger.info(f'实验室状态修改: {laboratory.name} ({laboratory.id}) {status_text} - 操作人: {request.user.username}')
+        
+        return Response({
+            'message': f'实验室已{status_text}',
+            'laboratory': {
+                'id': laboratory.id,
+                'name': laboratory.name,
+                'is_active': laboratory.is_active
+            }
+        })
+    except Laboratory.DoesNotExist:
+        return Response({'error': '实验室不存在'}, status=status.HTTP_404_NOT_FOUND)
+    except Exception as error:
+        return Response({'error': str(error)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)
+
+@api_view(['GET'])
+def laboratory_availability(request, laboratory_id):
+    """查询实验室可用性"""
+    try:
+        laboratory = Laboratory.objects.get(id=laboratory_id, is_active=True)
+        date = request.GET.get('date')  # YYYY-MM-DD格式
+        
+        if not date:
+            return Response({'error': '缺少日期参数'}, status=status.HTTP_400_BAD_REQUEST)
+        
+        from datetime import datetime, timedelta
+        from django.utils import timezone
+        from apps.booking.models import BookingRequest
+        
+        # 解析日期
+        try:
+            target_date = datetime.strptime(date, '%Y-%m-%d').date()
+        except ValueError:
+            return Response({'error': '日期格式错误，请使用YYYY-MM-DD格式'}, status=status.HTTP_400_BAD_REQUEST)
+        
+        # 查询当天的预约情况
+        start_datetime = timezone.make_aware(datetime.combine(target_date, datetime.min.time()))
+        end_datetime = start_datetime + timedelta(days=1)
+        
+        bookings = BookingRequest.objects.filter(
+            laboratory=laboratory,
+            status__in=['PENDING', 'APPROVED'],
+            start_time__lt=end_datetime,
+            end_time__gt=start_datetime
+        ).count()
+        
+        # 开放实验室检查容量
+        if laboratory.is_open_lab:
+            available_slots = max(0, laboratory.capacity - bookings)
+            is_available = available_slots > 0
+        else:
+            is_available = bookings == 0
+            available_slots = 1 if is_available else 0
+        
+        return Response({
+            'laboratory': {
+                'id': laboratory.id,
+                'name': laboratory.name,
+                'capacity': laboratory.capacity,
+                'is_open_lab': laboratory.is_open_lab
+            },
+            'date': date,
+            'is_available': is_available,
+            'available_slots': available_slots,
+            'current_bookings': bookings
+        })
+    except Laboratory.DoesNotExist:
+        return Response({'error': '实验室不存在或已禁用'}, status=status.HTTP_404_NOT_FOUND)
+    except Exception as error:
+        return Response({'error': str(error)}, status=status.HTTP_500_INTERNAL_SERVER_ERROR)

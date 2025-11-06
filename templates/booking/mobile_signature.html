@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>{% if signature_type == 'RISK_AGREEMENT' %}风险同意书签名{% else %}归还确认签名{% endif %}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+            display: block !important;
+        }
+
+        .container {
+            max-width: 500px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 30px 20px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 24px;
+            margin-bottom: 10px;
+        }
+
+        .header p {
+            font-size: 14px;
+            opacity: 0.9;
+        }
+
+        .timer {
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 10px;
+            padding: 10px;
+            margin-top: 15px;
+            font-size: 16px;
+            font-weight: bold;
+        }
+
+        .content {
+            padding: 30px 20px;
+        }
+
+        .user-info {
+            background: #f8f9fa;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .user-info h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .user-info p {
+            color: #666;
+            font-size: 14px;
+            margin: 5px 0;
+        }
+
+        .booking-info {
+            background: #e3f2fd;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .booking-info h3 {
+            color: #1976d2;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .booking-info p {
+            color: #666;
+            font-size: 14px;
+            margin: 5px 0;
+        }
+
+        .agreement-content {
+            background: #fff3e0;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+            max-height: 200px;
+            overflow-y: auto;
+            border: 1px solid #ffb74d;
+        }
+
+        .agreement-content h3 {
+            color: #f57c00;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .agreement-content p {
+            color: #666;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .signature-section {
+            margin-top: 20px;
+        }
+
+        .signature-section h3 {
+            color: #333;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .signature-pad {
+            border: 2px dashed #ccc;
+            border-radius: 10px;
+            background: white;
+            cursor: crosshair;
+            position: relative;
+            margin-bottom: 10px;
+        }
+
+        .signature-pad canvas {
+            display: block;
+            border-radius: 8px;
+        }
+
+        .signature-actions {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+
+        .btn {
+            flex: 1;
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-secondary {
+            background: #e0e0e0;
+            color: #333;
+        }
+
+        .btn-secondary:hover {
+            background: #d0d0d0;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .btn-primary:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .name-input {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 16px;
+            margin-bottom: 20px;
+            transition: border-color 0.3s;
+        }
+
+        .name-input:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            margin-bottom: 20px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 8px;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            margin-right: 10px;
+            width: 20px;
+            height: 20px;
+        }
+
+        .checkbox-group label {
+            color: #666;
+            font-size: 14px;
+        }
+
+        .error-message {
+            background: #ffebee;
+            color: #c62828;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .success-message {
+            background: #e8f5e9;
+            color: #2e7d32;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 20px;
+            display: none;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            color: #666;
+            margin: 20px 0;
+        }
+
+        .spinner {
+            border: 3px solid #f3f3f3;
+            border-top: 3px solid #667eea;
+            border-radius: 50%;
+            width: 30px;
+            height: 30px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>移动端电子签名</h1>
+            <p>请仔细阅读并确认签名</p>
+            <div class="timer">
+                <span>剩余时间: <span id="timer">--</span></span>
+            </div>
+        </div>
+
+        <div class="content">
+            <div class="error-message" id="errorMessage"></div>
+            <div class="success-message" id="successMessage"></div>
+
+            <div class="user-info">
+                <h3>用户信息</h3>
+                <p><strong>姓名:</strong> {{ user.real_name }}</p>
+                <p><strong>预约编号:</strong> {{ booking.booking_id }}</p>
+            </div>
+
+            <div class="booking-info">
+                <h3>预约信息</h3>
+                <p><strong>设备/实验室:</strong>
+                    {% if booking.equipment %}
+                        {{ booking.equipment.name }} ({{ booking.equipment.model }})
+                    {% else %}
+                        {{ booking.laboratory.name }}
+                    {% endif %}
+                </p>
+                <p><strong>开始时间:</strong> {{ booking.start_time|date:"Y-m-d H:i" }}</p>
+                <p><strong>结束时间:</strong> {{ booking.end_time|date:"Y-m-d H:i" }}</p>
+            </div>
+
+            {% if signature_type == 'RISK_AGREEMENT' and agreement_content %}
+            <div class="agreement-content">
+                <h3>风险同意书</h3>
+                <div style="white-space: pre-line;">{{ agreement_content|safe }}</div>
+            </div>
+            {% endif %}
+
+            {% if signature_type == 'RISK_AGREEMENT' %}
+            <div class="checkbox-group">
+                <input type="checkbox" id="agreeCheck" onchange="updateSubmitButton()">
+                <label for="agreeCheck">我已阅读并同意上述风险同意书内容</label>
+            </div>
+            {% endif %}
+
+            <div class="signature-section">
+                <h3>手写签名</h3>
+                <div class="signature-pad">
+                    <canvas id="signatureCanvas" width="400" height="200"></canvas>
+                </div>
+                <div class="signature-actions">
+                    <button class="btn btn-secondary" onclick="clearSignature()">清除</button>
+                </div>
+            </div>
+
+            <input type="text" class="name-input" id="userName" placeholder="请输入您的姓名以确认签名" value="{{ user.real_name }}">
+
+            <div class="loading" id="loading">
+                <div class="spinner"></div>
+                <p>正在提交签名，请稍候...</p>
+            </div>
+
+            <button class="btn btn-primary" id="submitBtn" onclick="submitSignature()" disabled>
+                {% if signature_type == 'RISK_AGREEMENT' %}确认并签名{% else %}确认归还并签名{% endif %}
+            </button>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/signature_pad@4.0.0/dist/signature_pad.umd.min.js"></script>
+    <script>
+        // 初始化签名板
+        const canvas = document.getElementById('signatureCanvas');
+        const signaturePad = new SignaturePad(canvas, {
+            backgroundColor: 'rgb(255, 255, 255)',
+            penColor: 'rgb(0, 0, 0)'
+        });
+
+        // 清除签名
+        function clearSignature() {
+            signaturePad.clear();
+        }
+
+        // 检查是否可以提交
+        function updateSubmitButton() {
+            const submitBtn = document.getElementById('submitBtn');
+            const agreeCheck = document.getElementById('agreeCheck');
+            const userName = document.getElementById('userName').value.trim();
+            const hasSignature = !signaturePad.isEmpty();
+
+            {% if signature_type == 'RISK_AGREEMENT' %}
+            submitBtn.disabled = !agreeCheck.checked || !hasSignature || !userName;
+            {% else %}
+            submitBtn.disabled = !hasSignature || !userName;
+            {% endif %}
+        }
+
+        // 监听输入变化
+        document.getElementById('userName').addEventListener('input', updateSubmitButton);
+        document.getElementById('agreeCheck').addEventListener('change', updateSubmitButton);
+
+        // 定时器
+        const timerElement = document.getElementById('timer');
+        const submitBtn = document.getElementById('submitBtn');
+
+        // 从服务器获取剩余时间
+        fetch(`/booking/api/check-signature-status/{{ token }}/`)
+            .then(response => response.json())
+            .then(data => {
+                let remainingTime = data.remaining_seconds || 1800; // 默认30分钟
+
+                const timer = setInterval(() => {
+                    remainingTime--;
+                    const minutes = Math.floor(remainingTime / 60);
+                    const seconds = remainingTime % 60;
+                    if (timerElement) {
+                        timerElement.textContent = minutes + '分' + seconds + '秒';
+                    }
+
+                    if (remainingTime <= 0) {
+                        clearInterval(timer);
+                        document.getElementById('errorMessage').textContent = '二维码已过期，请重新生成';
+                        document.getElementById('errorMessage').style.display = 'block';
+                        submitBtn.disabled = true;
+                    }
+                }, 1000);
+            })
+            .catch(() => {
+                // 如果获取失败，使用默认值
+                if (timerElement) {
+                    timerElement.textContent = '30分0秒';
+                }
+            });
+
+        // 显示错误信息
+        function showError(message) {
+            const errorElement = document.getElementById('errorMessage');
+            errorElement.textContent = message;
+            errorElement.style.display = 'block';
+            setTimeout(() => {
+                errorElement.style.display = 'none';
+            }, 5000);
+        }
+
+        // 显示成功信息
+        function showSuccess(message) {
+            const successElement = document.getElementById('successMessage');
+            successElement.textContent = message;
+            successElement.style.display = 'block';
+        }
+
+        // 提交签名
+        function submitSignature() {
+            if (signaturePad.isEmpty()) {
+                showError('请先签名');
+                return;
+            }
+
+            const userName = document.getElementById('userName').value.trim();
+            if (!userName) {
+                showError('请输入您的姓名');
+                return;
+            }
+
+            const loading = document.getElementById('loading');
+            const submitBtn = document.getElementById('submitBtn');
+            loading.style.display = 'block';
+            submitBtn.disabled = true;
+
+            // 获取签名数据
+            const signatureData = signaturePad.toData(); // 矢量数据
+            const signatureImage = signaturePad.toDataURL('image/png'); // base64图片数据
+
+            // 准备提交数据
+            const data = {
+                token: '{{ token }}',
+                signature_data: JSON.stringify(signatureData),
+                signature_image: signatureImage,
+                user_name: userName
+            };
+
+            // 提交到后端
+            fetch('/booking/api/signatures/mobile/', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                },
+                body: JSON.stringify(data)
+            })
+            .then(response => response.json())
+            .then(data => {
+                loading.style.display = 'none';
+
+                if (data.success) {
+                    showSuccess(data.message);
+                    // 跳转到成功页面
+                    setTimeout(() => {
+                        window.location.href = '/booking/mobile-sign-success/';
+                    }, 1500);
+                } else {
+                    showError(data.error || '提交失败');
+                    submitBtn.disabled = false;
+                }
+            })
+            .catch(error => {
+                loading.style.display = 'none';
+                showError('网络错误，请重试');
+                submitBtn.disabled = false;
+            });
+        }
+
+        // 页面加载完成后更新提交按钮状态
+        window.addEventListener('load', () => {
+            updateSubmitButton();
+        });
+    </script>
+</body>
+</html>

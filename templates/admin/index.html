@@ -1,0 +1,265 @@
+{% extends "admin/index.html" %}
+{% load i18n static %}
+
+{% block title %}实验室设备管理系统 - 管理后台{% endblock %}
+
+{% block extrahead %}
+{{ block.super }}
+<style>
+    /* 自定义管理后台样式 */
+    .dashboard-stats {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 20px;
+        margin: 20px 0;
+    }
+    
+    .stat-card {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        padding: 20px;
+        border-radius: 10px;
+        box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+        transition: transform 0.3s ease;
+    }
+    
+    .stat-card:hover {
+        transform: translateY(-5px);
+    }
+    
+    .stat-card.equipment {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .stat-card.booking {
+        background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+    }
+    
+    .stat-card.maintenance {
+        background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+    }
+    
+    .stat-card.users {
+        background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);
+    }
+    
+    .stat-number {
+        font-size: 2.5em;
+        font-weight: bold;
+        margin-bottom: 10px;
+    }
+    
+    .stat-label {
+        font-size: 1.1em;
+        opacity: 0.9;
+    }
+    
+    .stat-icon {
+        font-size: 3em;
+        float: right;
+        opacity: 0.3;
+        margin-top: -10px;
+    }
+    
+    .quick-actions {
+        background: white;
+        border-radius: 10px;
+        padding: 20px;
+        margin: 20px 0;
+        box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+    }
+    
+    .quick-actions h3 {
+        color: #333;
+        margin-bottom: 15px;
+        border-bottom: 2px solid #007bff;
+        padding-bottom: 10px;
+    }
+    
+    .action-buttons {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+    }
+    
+    .action-btn {
+        display: inline-block;
+        padding: 12px 20px;
+        background: #007bff;
+        color: white;
+        text-decoration: none;
+        border-radius: 5px;
+        text-align: center;
+        transition: background 0.3s ease;
+    }
+    
+    .action-btn:hover {
+        background: #0056b3;
+        color: white;
+        text-decoration: none;
+    }
+    
+    .action-btn.success { background: #28a745; }
+    .action-btn.success:hover { background: #1e7e34; }
+    
+    .action-btn.warning { background: #ffc107; color: #212529; }
+    .action-btn.warning:hover { background: #e0a800; }
+    
+    .action-btn.danger { background: #dc3545; }
+    .action-btn.danger:hover { background: #c82333; }
+    
+    .system-info {
+        background: #f8f9fa;
+        border-radius: 10px;
+        padding: 20px;
+        margin: 20px 0;
+    }
+    
+    .system-info h3 {
+        color: #495057;
+        margin-bottom: 15px;
+    }
+    
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 15px;
+    }
+    
+    .info-item {
+        background: white;
+        padding: 15px;
+        border-radius: 5px;
+        border-left: 4px solid #007bff;
+    }
+    
+    .info-label {
+        font-weight: bold;
+        color: #495057;
+        margin-bottom: 5px;
+    }
+    
+    .info-value {
+        color: #6c757d;
+        font-size: 0.9em;
+    }
+    
+    /* 响应式设计 */
+    @media (max-width: 768px) {
+        .dashboard-stats {
+            grid-template-columns: 1fr;
+        }
+        
+        .action-buttons {
+            grid-template-columns: 1fr;
+        }
+        
+        .info-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="dashboard-stats">
+    <div class="stat-card equipment">
+        <div class="stat-icon">🔧</div>
+        <div class="stat-number" id="equipment-count">-</div>
+        <div class="stat-label">设备总数</div>
+    </div>
+    
+    <div class="stat-card booking">
+        <div class="stat-icon">📅</div>
+        <div class="stat-number" id="booking-count">-</div>
+        <div class="stat-label">今日预约</div>
+    </div>
+    
+    <div class="stat-card maintenance">
+        <div class="stat-icon">🔨</div>
+        <div class="stat-number" id="maintenance-count">-</div>
+        <div class="stat-label">待维修设备</div>
+    </div>
+    
+    <div class="stat-card users">
+        <div class="stat-icon">👥</div>
+        <div class="stat-number" id="user-count">-</div>
+        <div class="stat-label">注册用户</div>
+    </div>
+</div>
+
+<div class="quick-actions">
+    <h3>🚀 快速操作</h3>
+    <div class="action-buttons">
+        <a href="{% url 'admin:equipment_equipment_add' %}" class="action-btn success">
+            ➕ 添加设备
+        </a>
+        <a href="{% url 'admin:booking_bookingrequest_changelist' %}?status__exact=PENDING" class="action-btn warning">
+            ⏳ 待审批预约
+        </a>
+        <a href="{% url 'admin:maintenance_repairrequest_changelist' %}?status__exact=PENDING" class="action-btn danger">
+            🚨 待处理报修
+        </a>
+        <a href="{% url 'admin:authentication_pendinguser_changelist' %}" class="action-btn">
+            👤 待审核用户
+        </a>
+        <a href="{% url 'admin:equipment_laboratory_changelist' %}" class="action-btn">
+            🏢 实验室管理
+        </a>
+        <a href="{% url 'admin:statistics_usagestatistics_changelist' %}" class="action-btn">
+            📊 使用统计
+        </a>
+    </div>
+</div>
+
+<div class="system-info">
+    <h3>📋 系统信息</h3>
+    <div class="info-grid">
+        <div class="info-item">
+            <div class="info-label">系统版本</div>
+            <div class="info-value">实验室设备管理系统 v2.0</div>
+        </div>
+        <div class="info-item">
+            <div class="info-label">Django版本</div>
+            <div class="info-value" id="django-version">-</div>
+        </div>
+        <div class="info-item">
+            <div class="info-label">数据库</div>
+            <div class="info-value">SQLite3</div>
+        </div>
+        <div class="info-item">
+            <div class="info-label">最后更新</div>
+            <div class="info-value" id="last-update">-</div>
+        </div>
+    </div>
+</div>
+
+{{ block.super }}
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    // 获取统计数据
+    fetch('/admin/api/dashboard-stats/', {
+        method: 'GET',
+        headers: {
+            'X-Requested-With': 'XMLHttpRequest',
+            'X-CSRFToken': document.querySelector('[name=csrfmiddlewaretoken]').value
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        document.getElementById('equipment-count').textContent = data.equipment_count || 0;
+        document.getElementById('booking-count').textContent = data.today_bookings || 0;
+        document.getElementById('maintenance-count').textContent = data.pending_repairs || 0;
+        document.getElementById('user-count').textContent = data.user_count || 0;
+    })
+    .catch(error => {
+        console.log('统计数据加载失败:', error);
+    });
+    
+    // 设置系统信息
+    document.getElementById('django-version').textContent = 'Django 4.2+';
+    document.getElementById('last-update').textContent = new Date().toLocaleDateString('zh-CN');
+});
+</script>
+{% endblock %}

@@ -1,0 +1,140 @@
+[
+{
+  "model": "equipment.equipment",
+  "pk": 2,
+  "fields": {
+    "name": "电子显微镜",
+    "model": "JEOL JSM-6010",
+    "serial_number": "JEOL001",
+    "category": 1,
+    "laboratory": 1,
+    "location": "",
+    "price": null,
+    "status": "MAINTENANCE",
+    "qr_code": "741967ea-b84d-4521-8110-d1622e080fac",
+    "purchase_date": null,
+    "warranty_date": null,
+    "specifications": {},
+    "manual_file": "",
+    "image": "",
+    "safety_notice": "",
+    "created_at": "2025-10-25T15:56:38.660Z",
+    "updated_at": "2025-10-26T04:44:29.339Z"
+  }
+},
+{
+  "model": "equipment.equipment",
+  "pk": 4,
+  "fields": {
+    "name": "液相色谱仪",
+    "model": "Waters ACQUITY",
+    "serial_number": "WAT001",
+    "category": 2,
+    "laboratory": 2,
+    "location": "",
+    "price": null,
+    "status": "MAINTENANCE",
+    "qr_code": "e185e9c7-e1f9-499d-ab5f-ab95be0e7f1f",
+    "purchase_date": null,
+    "warranty_date": null,
+    "specifications": {},
+    "manual_file": "",
+    "image": "",
+    "safety_notice": "",
+    "created_at": "2025-10-25T15:56:38.681Z",
+    "updated_at": "2025-10-26T04:44:29.399Z"
+  }
+},
+{
+  "model": "equipment.equipment",
+  "pk": 5,
+  "fields": {
+    "name": "精密天平",
+    "model": "Mettler Toledo XS205",
+    "serial_number": "MT001",
+    "category": 3,
+    "laboratory": 3,
+    "location": "",
+    "price": null,
+    "status": "MAINTENANCE",
+    "qr_code": "eebee7ee-1659-4d23-be93-14127243aebf",
+    "purchase_date": null,
+    "warranty_date": null,
+    "specifications": {},
+    "manual_file": "",
+    "image": "",
+    "safety_notice": "",
+    "created_at": "2025-10-25T15:56:38.692Z",
+    "updated_at": "2025-10-26T04:44:29.379Z"
+  }
+},
+{
+  "model": "equipment.equipment",
+  "pk": 6,
+  "fields": {
+    "name": "高性能工作站",
+    "model": "Dell Precision 7760",
+    "serial_number": "DELL001",
+    "category": 4,
+    "laboratory": 4,
+    "location": "",
+    "price": null,
+    "status": "MAINTENANCE",
+    "qr_code": "3989c803-147b-4163-a502-b48253ed2b40",
+    "purchase_date": null,
+    "warranty_date": null,
+    "specifications": {},
+    "manual_file": "",
+    "image": "",
+    "safety_notice": "",
+    "created_at": "2025-10-25T15:56:38.702Z",
+    "updated_at": "2025-10-26T04:44:29.236Z"
+  }
+},
+{
+  "model": "equipment.equipment",
+  "pk": 21,
+  "fields": {
+    "name": "测试设备A",
+    "model": "TEST-001",
+    "serial_number": "SN001",
+    "category": 12,
+    "laboratory": 8,
+    "location": "",
+    "price": null,
+    "status": "AVAILABLE",
+    "qr_code": "48e2090f-4137-4497-8927-e3b651cf16f2",
+    "purchase_date": null,
+    "warranty_date": null,
+    "specifications": {},
+    "manual_file": "",
+    "image": "",
+    "safety_notice": "",
+    "created_at": "2025-10-26T04:19:31.500Z",
+    "updated_at": "2025-10-26T04:58:00.200Z"
+  }
+},
+{
+  "model": "equipment.equipment",
+  "pk": 22,
+  "fields": {
+    "name": "测试设备B",
+    "model": "TEST-002",
+    "serial_number": "SN002",
+    "category": 12,
+    "laboratory": 8,
+    "location": "",
+    "price": null,
+    "status": "AVAILABLE",
+    "qr_code": "c3718acd-96ec-48b7-9ec6-95644df5f743",
+    "purchase_date": null,
+    "warranty_date": null,
+    "specifications": {},
+    "manual_file": "",
+    "image": "",
+    "safety_notice": "",
+    "created_at": "2025-10-26T04:19:31.513Z",
+    "updated_at": "2025-10-26T04:19:31.513Z"
+  }
+}
+]
